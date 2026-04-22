@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Практикум C# · Колледж святителя Алексия</title>
+    <!-- Шрифты и иконки -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #d9e2ee; /* чуть темнее базовый */
+            color: #17273e;
+            line-height: 1.5;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ---------- ЖИВОЙ ФОН (быстрее, больше движения) ---------- */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(145deg, #cddae8 0%, #bccbdd 45%, #d0ddec 90%);
+            opacity: 0.95;
+            animation: gradientShift 18s ease infinite alternate;
+        }
+
+        @keyframes gradientShift {
+            0% { background: linear-gradient(145deg, #c5d4e6 0%, #b1c2d8 45%, #c8d9ec 90%); }
+            50% { background: linear-gradient(200deg, #bacce3 0%, #c2d3e7 50%, #afc2da 100%); }
+            100% { background: linear-gradient(110deg, #cddded 0%, #b8c9df 60%, #c1d3ea 100%); }
+        }
+
+        .bg-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(50px);
+            box-shadow: 0 30px 60px rgba(20, 45, 80, 0.1);
+            animation: floatShape 16s infinite alternate ease-in-out;
+            will-change: transform;
+        }
+
+        /* больше фигур + разные скорости */
+        .shape1 {
+            width: 70vmax;
+            height: 70vmax;
+            top: -20vmax;
+            right: -15vmax;
+            background: rgba(185, 210, 240, 0.4);
+            animation-duration: 18s;
+        }
+        .shape2 {
+            width: 50vmax;
+            height: 50vmax;
+            bottom: -10vmax;
+            left: -15vmax;
+            background: rgba(210, 230, 250, 0.45);
+            animation-duration: 14s;
+            animation-delay: -5s;
+            animation-direction: alternate-reverse;
+        }
+        .shape3 {
+            width: 40vmax;
+            height: 40vmax;
+            top: 20vh;
+            left: 30vw;
+            background: rgba(240, 245, 255, 0.35);
+            backdrop-filter: blur(40px);
+            animation-duration: 12s;
+            animation-delay: -8s;
+        }
+        .shape4 {
+            width: 55vmax;
+            height: 55vmax;
+            bottom: 15vh;
+            right: 10vw;
+            background: rgba(200, 218, 242, 0.3);
+            backdrop-filter: blur(45px);
+            animation-duration: 20s;
+            animation-delay: -2s;
+            animation-direction: alternate-reverse;
+        }
+        .shape5 {
+            width: 30vmax;
+            height: 30vmax;
+            top: 45vh;
+            left: 5vw;
+            background: rgba(220, 235, 255, 0.4);
+            animation-duration: 10s;
+            animation-delay: -12s;
+        }
+
+        @keyframes floatShape {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            40% { transform: translate(5vmax, -3vmax) scale(1.06) rotate(4deg); }
+            70% { transform: translate(-4vmax, 6vmax) scale(0.96) rotate(-3deg); }
+            100% { transform: translate(2vmax, 4vmax) scale(1.02) rotate(2deg); }
+        }
+
+        /* ---------- КОНТЕЙНЕР ---------- */
+        .wrapper {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 2.4rem 2.5rem 4.5rem;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* ---------- АНИМАЦИИ ПОЯВЛЕНИЯ (разные) ---------- */
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(40px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeScale {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes slideLeft {
+            0% { opacity: 0; transform: translateX(-40px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .fade-up {
+            animation: fadeUp 0.9s cubic-bezier(0.15, 0.85, 0.3, 1.1) forwards;
+            opacity: 0;
+        }
+        .fade-scale {
+            animation: fadeScale 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+            opacity: 0;
+        }
+        .slide-left {
+            animation: slideLeft 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        .delay-1 { animation-delay: 0.05s; }
+        .delay-2 { animation-delay: 0.15s; }
+        .delay-3 { animation-delay: 0.25s; }
+        .delay-4 { animation-delay: 0.35s; }
+        .delay-5 { animation-delay: 0.45s; }
+        .delay-6 { animation-delay: 0.55s; }
+
+        /* ---------- HEADER ---------- */
+        .header {
+            margin-bottom: 4rem;
+        }
+
+        .college-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.75rem 1.9rem;
+            border-radius: 80px;
+            font-weight: 530;
+            font-size: 1.05rem;
+            color: #192d48;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 10px 16px rgba(20, 40, 70, 0.06);
+            margin-bottom: 2.2rem;
+            transition: all 0.35s cubic-bezier(0.2,0.9,0.4,1);
+            animation: fadeScale 0.7s 0.05s forwards;
+            opacity: 0;
+        }
+
+        .college-badge i {
+            color: #2a4d79;
+            font-size: 1.3rem;
+            transition: transform 0.3s;
+        }
+
+        .college-badge:hover {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 18px 28px -10px rgba(25, 55, 95, 0.25);
+            transform: translateY(-4px) scale(1.01);
+        }
+        .college-badge:hover i {
+            transform: rotate(5deg) scale(1.12);
+        }
+
+        h1 {
+            font-size: clamp(2.9rem, 9vw, 5rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.1;
+            color: #0b1a30;
+            margin-bottom: 1.3rem;
+            text-shadow: 0 2px 8px rgba(40, 65, 100, 0.05);
+            animation: slideLeft 0.9s 0.1s forwards;
+            opacity: 0;
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            max-width: 800px;
+            color: #1d314b;
+            font-weight: 420;
+            border-left: 6px solid #5f84b0;
+            padding: 0.5rem 0 0.5rem 2.2rem;
+            margin-bottom: 0.5rem;
+            transition: border-color 0.3s, padding 0.3s, transform 0.25s;
+            backdrop-filter: blur(2px);
+            animation: fadeUp 0.9s 0.25s forwards;
+            opacity: 0;
+        }
+
+        .hero-description i {
+            color: #3a618b;
+            margin-right: 10px;
+            transition: transform 0.25s;
+        }
+        .hero-description:hover {
+            border-left-color: #2a5580;
+            transform: translateX(6px);
+        }
+        .hero-description:hover i {
+            transform: translateX(4px) scale(1.05);
+        }
+
+        /* ---------- ПАКЕТ "ВСЕ 12" (анимации усилены) ---------- */
+        .package-banner {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 48px;
+            padding: 2.4rem 3rem;
+            margin: 3.5rem 0 4rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 35px 50px -14px rgba(18, 42, 75, 0.18);
+            transition: all 0.5s cubic-bezier(0.15, 0.85, 0.25, 1.05);
+            animation: fadeScale 1s 0.3s forwards;
+            opacity: 0;
+        }
+
+        .package-banner:hover {
+            background: rgba(255, 255, 255, 0.75);
+            box-shadow: 0 45px 65px -18px rgba(15, 45, 85, 0.3);
+            transform: scale(1.005) translateY(-8px);
+            border-color: #b0c5df;
+        }
+
+        .package-text h3 {
+            font-size: 2.3rem;
+            font-weight: 680;
+            color: #0a1a31;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            transition: letter-spacing 0.2s;
+        }
+        .package-text h3 i {
+            margin-right: 18px;
+            color: #244d7a;
+            transition: all 0.3s;
+        }
+        .package-banner:hover .package-text h3 i {
+            transform: rotate(8deg) scale(1.1);
+            color: #10355a;
+        }
+
+        .package-text p {
+            font-size: 1.15rem;
+            color: #1e3454;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .package-price {
+            text-align: right;
+        }
+
+        .price-large {
+            font-size: 4.4rem;
+            font-weight: 800;
+            color: #0c213c;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            transition: transform 0.3s, color 0.3s;
+        }
+        .package-banner:hover .price-large {
+            transform: scale(1.03);
+            color: #05172b;
+        }
+
+        .price-note {
+            font-size: 1.05rem;
+            color: #37527a;
+            font-weight: 480;
+            margin-bottom: 1.4rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #1e4370;
+            color: #16345b;
+            padding: 1rem 3rem;
+            border-radius: 60px;
+            font-weight: 640;
+            font-size: 1.2rem;
+            backdrop-filter: blur(8px);
+            transition: all 0.4s cubic-bezier(0.2,0.9,0.4,1);
+            cursor: default;
+            box-shadow: 0 8px 14px rgba(0,0,0,0.03);
+            display: inline-block;
+        }
+
+        .btn-outline i {
+            margin-right: 12px;
+            transition: transform 0.25s;
+        }
+
+        .btn-outline:hover {
+            background: #1a3c64;
+            color: white;
+            border-color: #1a3c64;
+            box-shadow: 0 24px 32px -12px rgba(18, 50, 95, 0.5);
+            transform: translateY(-6px) scale(1.02);
+        }
+        .btn-outline:hover i {
+            transform: translateX(8px) scale(1.1);
+        }
+
+        /* ---------- СЕТКА КАРТОЧЕК (разнообразные анимации) ---------- */
+        .section-title {
+            display: flex;
+            align-items: baseline;
+            gap: 18px;
+            margin-bottom: 2.6rem;
+            animation: fadeUp 0.8s 0.2s forwards;
+            opacity: 0;
+        }
+
+        .section-title h2 {
+            font-size: 2.6rem;
+            font-weight: 660;
+            color: #0e1f37;
+            letter-spacing: -0.01em;
+            transition: transform 0.2s;
+        }
+        .section-title h2:hover {
+            transform: translateX(6px);
+        }
+
+        .section-title span {
+            background: #cbdcee;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-weight: 550;
+            color: #173b60;
+            font-size: 1.05rem;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s;
+        }
+        .section-title span:hover {
+            background: #b0c6e0;
+            transform: scale(1.04);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 2.2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 36px;
+            padding: 2rem 1.8rem 2rem;
+            box-shadow: 0 22px 36px -12px rgba(18, 40, 70, 0.12);
+            transition: all 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+            opacity: 0;
+            animation: fadeScale 0.7s forwards;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* задержки + разные анимации для некоторых */
+        .card:nth-child(1) { animation-delay: 0.1s; animation-name: fadeUp; }
+        .card:nth-child(2) { animation-delay: 0.16s; animation-name: slideLeft; }
+        .card:nth-child(3) { animation-delay: 0.22s; animation-name: fadeScale; }
+        .card:nth-child(4) { animation-delay: 0.28s; animation-name: fadeUp; }
+        .card:nth-child(5) { animation-delay: 0.34s; animation-name: slideLeft; }
+        .card:nth-child(6) { animation-delay: 0.40s; animation-name: fadeScale; }
+        .card:nth-child(7) { animation-delay: 0.46s; animation-name: fadeUp; }
+        .card:nth-child(8) { animation-delay: 0.52s; animation-name: slideLeft; }
+        .card:nth-child(9) { animation-delay: 0.58s; animation-name: fadeScale; }
+        .card:nth-child(10) { animation-delay: 0.64s; animation-name: fadeUp; }
+        .card:nth-child(11) { animation-delay: 0.70s; animation-name: slideLeft; }
+        .card:nth-child(12) { animation-delay: 0.76s; animation-name: fadeScale; }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.75);
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 42px 55px -18px rgba(15, 45, 85, 0.3);
+            transform: translateY(-14px) scale(1.015);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 1.4rem;
+        }
+
+        .card-icon {
+            width: 58px;
+            height: 58px;
+            background: rgba(40, 75, 130, 0.12);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1d3f6b;
+            font-size: 2rem;
+            transition: all 0.35s cubic-bezier(0.2,0.9,0.4,1);
+        }
+
+        /* разные эффекты наведения для иконок */
+        .card:nth-child(odd):hover .card-icon {
+            background: #1f4169;
+            color: white;
+            transform: rotate(6deg) scale(1.08);
+            box-shadow: 0 10px 18px rgba(31, 65, 105, 0.3);
+        }
+        .card:nth-child(even):hover .card-icon {
+            background: #244b79;
+            color: white;
+            transform: scale(1.15) rotate(-3deg);
+            box-shadow: 0 8px 16px rgba(36, 75, 121, 0.3);
+        }
+
+        .card-number {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #0e233f;
+            transition: transform 0.2s;
+        }
+        .card:hover .card-number {
+            transform: scale(1.05);
+        }
+
+        .card-title {
+            font-size: 1.35rem;
+            font-weight: 640;
+            margin-bottom: 0.4rem;
+            color: #0b1d35;
+            transition: color 0.25s;
+        }
+
+        .card-type {
+            font-size: 0.95rem;
+            color: #33537a;
+            margin-bottom: 1.7rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-type i {
+            font-size: 1rem;
+            opacity: 0.85;
+            transition: transform 0.25s;
+        }
+        .card:hover .card-type i {
+            transform: translateX(5px) scale(1.1);
+        }
+
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        .price {
+            font-size: 2.3rem;
+            font-weight: 750;
+            color: #0c1f39;
+            line-height: 1;
+            transition: transform 0.25s, color 0.25s;
+        }
+
+        .price small {
+            font-size: 1rem;
+            font-weight: 480;
+            color: #31537b;
+        }
+
+        .card:hover .price {
+            transform: scale(1.03);
+            color: #05172e;
+        }
+
+        .card-action {
+            background: transparent;
+            border: 1.8px solid #204774;
+            color: #18365e;
+            border-radius: 50px;
+            padding: 0.75rem 1.8rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.35s ease;
+            cursor: default;
+            backdrop-filter: blur(5px);
+        }
+
+        .card:hover .card-action {
+            background: #1f4169;
+            color: white;
+            border-color: #1f4169;
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 12px 18px rgba(20, 55, 100, 0.25);
+        }
+
+        /* интерфейсная работа */
+        .card.interface .card-icon {
+            background: rgba(65, 100, 150, 0.16);
+        }
+
+        /* ---------- ПЛАШКА + ФУТЕР (анимации) ---------- */
+        .info-plate {
+            margin-top: 4.5rem;
+            text-align: center;
+            animation: fadeScale 0.9s 0.6s forwards;
+            opacity: 0;
+        }
+
+        .info-plate p {
+            display: inline-flex;
+            align-items: center;
+            gap: 18px;
+            background: rgba(255,255,255,0.45);
+            backdrop-filter: blur(12px);
+            padding: 1rem 2.8rem;
+            border-radius: 60px;
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 0.3s;
+        }
+        .info-plate p:hover {
+            background: rgba(255,255,255,0.65);
+            transform: scale(1.02) translateY(-4px);
+            box-shadow: 0 16px 24px -8px rgba(0,0,0,0.1);
+        }
+
+        .info-plate i {
+            transition: transform 0.3s;
+        }
+        .info-plate p:hover i {
+            transform: rotate(5deg) scale(1.2);
+        }
+
+        .footer {
+            margin-top: 5.5rem;
+            padding-top: 2.8rem;
+            text-align: center;
+            border-top: 1.8px solid rgba(35, 60, 95, 0.15);
+            color: #23426b;
+            font-weight: 440;
+            backdrop-filter: blur(6px);
+            animation: fadeUp 0.9s 0.7s forwards;
+            opacity: 0;
+        }
+
+        .footer i {
+            margin: 0 10px;
+            color: #2f5682;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .footer i:hover {
+            transform: translateY(-7px) scale(1.2);
+            color: #0b2545;
+        }
+
+        .footer p:last-child i {
+            animation: subtlePulse 2.5s infinite;
+        }
+
+        @keyframes subtlePulse {
+            0%,100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* ---------- АДАПТИВ ---------- */
+        @media (max-width: 750px) {
+            .wrapper { padding: 1.8rem 1.5rem 3rem; }
+            .package-banner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2rem;
+                padding: 2rem 2rem;
+            }
+            .package-price { text-align: left; width: 100%; }
+            .price-large { font-size: 3.4rem; }
+            .btn-outline { width: 100%; text-align: center; }
+            h1 { font-size: 2.7rem; }
+        }
+
+        @media (max-width: 500px) {
+            .cards-grid { grid-template-columns: 1fr; }
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* микроанимации для всех интерактивных элементов */
+        .fa-terminal, .fa-window-maximize, .fa-desktop, .fa-layer-group {
+            transition: transform 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Живой фон с градиентной анимацией и плавающими фигурами -->
+    <div class="bg-animation"></div>
+    <div class="bg-shapes">
+        <div class="shape shape1"></div>
+        <div class="shape shape2"></div>
+        <div class="shape shape3"></div>
+        <div class="shape shape4"></div>
+        <div class="shape shape5"></div>
+    </div>
+
+    <div class="wrapper">
+        <header class="header">
+            <div class="college-badge">
+                <i class="fas fa-university"></i>
+                <span>Гуманитарный колледж святителя Алексия</span>
+                <i class="fas fa-cross" style="opacity: 0.7; margin-left: 6px;"></i>
+            </div>
+            <h1>
+                Практические работы<br>по программированию C#
+            </h1>
+            <div class="hero-description">
+                <i class="fas fa-code"></i> 11 консольных приложений + 1 интерфейсная работа<br>
+                <span style="font-size: 1rem; opacity: 0.9; font-weight: 400;">выполнение «под ключ» с пояснениями</span>
+            </div>
+        </header>
+
+        <!-- Пакет "все 12" -->
+        <div class="package-banner">
+            <div class="package-text">
+                <h3><i class="fas fa-layer-group"></i> Полный комплект</h3>
+                <p><i class="fas fa-check-circle" style="color: #1b6e49;"></i> все 12 практических (1–11 C# консоль, 12 интерфейс)</p>
+                <p><i class="fas fa-file-alt"></i> готовые проекты + отчётные материалы</p>
+            </div>
+            <div class="package-price">
+                <div class="price-large">10 000 ₽</div>
+                <div class="price-note">вместо ~10 500 ₽ по отдельности</div>
+                <div class="btn-outline">
+                    <i class="fas fa-gem"></i> Заказать пакет
+                </div>
+            </div>
+        </div>
+
+        <!-- Заголовок сетки -->
+        <div class="section-title">
+            <h2>Выберите отдельные работы</h2>
+            <span>от 500 до 1000 ₽</span>
+        </div>
+
+        <!-- Сетка из 12 карточек -->
+        <div class="cards-grid">
+            <!-- 1 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#1</span>
+                </div>
+                <div class="card-title">Основы синтаксиса</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">550 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 2 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#2</span>
+                </div>
+                <div class="card-title">Ветвления и циклы</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">780 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 3 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#3</span>
+                </div>
+                <div class="card-title">Массивы и строки</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">620 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 4 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#4</span>
+                </div>
+                <div class="card-title">Методы и функции</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">890 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 5 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#5</span>
+                </div>
+                <div class="card-title">Классы и объекты</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">510 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 6 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#6</span>
+                </div>
+                <div class="card-title">Наследование</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">950 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 7 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#7</span>
+                </div>
+                <div class="card-title">Интерфейсы и абстракции</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">700 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 8 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#8</span>
+                </div>
+                <div class="card-title">Обработка исключений</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">820 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 9 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#9</span>
+                </div>
+                <div class="card-title">Коллекции и LINQ</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">600 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 10 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#10</span>
+                </div>
+                <div class="card-title">Работа с файлами</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">990 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 11 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-terminal"></i></div>
+                    <span class="card-number">#11</span>
+                </div>
+                <div class="card-title">Многопоточность</div>
+                <div class="card-type"><i class="fas fa-cogs"></i> консольное приложение</div>
+                <div class="card-footer">
+                    <span class="price">530 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+            <!-- 12 интерфейс -->
+            <div class="card interface">
+                <div class="card-header">
+                    <div class="card-icon"><i class="fas fa-window-maximize"></i></div>
+                    <span class="card-number">#12</span>
+                </div>
+                <div class="card-title">Графический интерфейс</div>
+                <div class="card-type"><i class="fas fa-desktop"></i> Windows Forms / WPF</div>
+                <div class="card-footer">
+                    <span class="price">870 <small>₽</small></span>
+                    <span class="card-action">заказать</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Информационная плашка -->
+        <div class="info-plate">
+            <p>
+                <i class="fas fa-clock"></i> Срок выполнения: 1–3 дня · поддержка 2 недели
+                <i class="fas fa-shield-alt"></i>
+            </p>
+        </div>
+
+        <!-- Футер -->
+        <footer class="footer">
+            <p>
+                <i class="fas fa-graduation-cap"></i> 
+                Гуманитарный колледж святителя Алексия · учебные услуги 
+                <i class="fas fa-heart" style="margin:0 12px;"></i>
+            </p>
+            <p style="margin-top: 1.4rem; font-size: 0.95rem; opacity: 0.8;">
+                <i class="far fa-copyright"></i> дизайн с живыми анимациями · минимализм · перфекционизм
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
